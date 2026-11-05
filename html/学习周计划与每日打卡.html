@@ -157,6 +157,13 @@
   .focus-grid .cell .k{font-size:12px;color:var(--muted);margin:0 0 4px}
   .focus-grid .cell .v{font-size:14px;font-weight:700;margin:0}
   .song{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px 8px;margin:3px 4px 0 0;font-size:12.5px;font-weight:700}
+
+  /* 英语重启 */
+  .en-reset{background:#fff4e8;border:1px solid #f3cfa6;color:#8a5a1a;border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:12.5px;line-height:1.65}
+  .en-reset b{color:#7a4a10}
+  .song.new{background:var(--brand);border-color:var(--brand);color:#fff;font-size:14px;padding:5px 11px}
+  .song.rv{background:#fff;color:var(--muted);font-weight:400}
+  .en-rev{margin-top:2px}
   /* 周计划 */
   .weeks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
   .wk{border:1px solid var(--line);border-radius:14px;padding:11px;background:var(--card);position:relative;cursor:pointer;transition:.15s}
@@ -379,13 +386,15 @@
   <section>
     <div class="sec-title"><span class="dot"></span>本周重点（自动按日期算）</div>
     <div class="card">
+      <div class="en-reset">🌱 英语已从 <b>11/2</b> 重新起算 · 第 <b class="en-week-no">1</b> 周。每周只学 <b>1 首新歌 + 复习 2 首</b>，不追进度、不补欠账。</div>
       <div class="focus-grid">
         <div class="cell"><p class="k">阶段 / 英语主题</p><p class="v" id="f-stage">—</p></div>
         <div class="cell"><p class="k">语文（本周重点）</p><p class="v" id="f-cn">—</p></div>
         <div class="cell"><p class="k">数学（本周重点）</p><p class="v" id="f-ma">—</p></div>
         <div class="cell"><p class="k">绘本</p><p class="v" id="f-book">—</p></div>
-        <div class="cell" style="grid-column:1/-1"><p class="k">本周循环曲目（编号＝你 SSS 文件编号）</p>
+        <div class="cell" style="grid-column:1/-1"><p class="k">英语第 <b class="en-week-no">1</b> 周 · 本周新歌（编号＝你 SSS 文件编号）</p>
           <div id="f-songs"></div>
+          <div class="en-rev" id="f-review"></div>
           <p class="it-sub" id="f-note" style="margin-top:6px"></p>
         </div>
       </div>
@@ -659,19 +668,43 @@
 <script>
 /* ===== 数据（基于你提供的 SSS 455 集编号 + 绘本推荐） ===== */
 const START = new Date(2026, 9, 26); // 2026-10-26（周一）起，第 1 周
+
+/* ===== 英语重启：2026-11-02 起独立算第 1 周，每周 1 首新歌 + 复习 2 首 ===== */
+const EN_START = new Date(2026, 10, 2); // 2026-11-02（周一）
+const EN_SONGS = [
+  "092. Walking Walking",
+  "013. Head Shoulders Knees &amp; Toes (Learn It)",
+  "010. Open Shut Them",
+  "351. Stand Up, Sit Down",
+  "083. Clean Up!",
+  "059. The Bath Song",
+  "020. If You're Happy",
+  "096. This Is The Way",
+  "015. Old MacDonald",
+  "099. Five Little Ducks",
+  "028. The Wheels On The Bus",
+  "064. Make A Circle"
+];
+function enWeek(){
+  const now=new Date(); now.setHours(0,0,0,0);
+  const s=new Date(EN_START); s.setHours(0,0,0,0);
+  const diff=Math.round((now-s)/86400000);
+  return Math.min(Math.max(Math.floor(diff/7)+1,1),EN_SONGS.length);
+}
+
 const weeks = [
-  {wk:1, ph:1, stage:"磨耳朵", theme:"问候 + 身体", cn:"拼音查漏：平翘舌/前后鼻音/整体认读/标调", ma:"20以内进位加（凑十法）", songs:["001. Five Little Monkeys","013. Head Shoulders Knees & Toes (Learn It)","080. Hello Hello!"], book:"Brown Bear / From Head to Toe", need:false},
-  {wk:2, ph:1, stage:"磨耳朵", theme:"动作指令", cn:"拼音拼读 + 标调规则", ma:"20以内退位减（破十法）", songs:["092. Walking Walking","351. Stand Up, Sit Down","010. Open Shut Them"], book:"From Head to Toe", need:false},
-  {wk:3, ph:1, stage:"磨耳朵", theme:"动物 + 声音", cn:"整体认读音节 + 拼读提速", ma:"20以内加减混合", songs:["015. Old MacDonald","050. What Do You Hear?","099. Five Little Ducks"], book:"Dear Zoo", need:false},
-  {wk:4, ph:2, stage:"磨耳朵", theme:"情绪 + 生活", cn:"新字 15-20（课内+四五快读）", ma:"100以内不进位加减（23+15）", songs:["020. If You're Happy","059. The Bath Song","083. Clean Up!"], book:"Dear Zoo / Brown Bear", need:false},
-  {wk:5, ph:2, stage:"单词", theme:"颜色 / 形状", cn:"识字 + 书写（重笔顺）", ma:"100以内进位加（25+37）", songs:["155. Red Yellow Green Blue","416. Mixing Colors","054. The Shape Song #1"], book:"The Very Hungry Caterpillar / I Am a Bunny", need:false},
-  {wk:6, ph:2, stage:"单词", theme:"数数", cn:"识字 + 古诗/日有所诵诵读", ma:"100以内退位减（42-18）", songs:["101. How Many Fingers","091. Seven Steps","023. Counting Bananas"], book:"RAZ AA（每天1-2本·长期素材）", need:false},
-  {wk:7, ph:3, stage:"单词", theme:"字母意识", cn:"看图说话（谁+在哪+干什么+心情）", ma:"乘法意义「几个几」+ 1-5口诀", songs:["098. The Alphabet Chant","121. The Alphabet Song","421. A Is For Apple"], book:"RAZ AA（续·每天1-2本）", need:false},
-  {wk:8, ph:3, stage:"单词", theme:"自我介绍 / 家庭", cn:"看图说话 + 自主阅读", ma:"1-5口诀熟练 + 除法平均分引入", songs:["231. What's Your Name?","434. The People In My Family","122. What Do You Like To Do?"], book:"Dear Zoo / I Am a Bunny", need:false},
-  {wk:9, ph:3, stage:"句型萌芽", theme:"生活场景（进 Peppa Pig）", cn:"看图说话（三要素完整）", ma:"思维小题（等量代换/排队）", songs:["028. The Wheels On The Bus","178. Driving In My Car","096. This Is The Way"], book:"牛津树1 / Peppa Pig", need:true},
-  {wk:10, ph:4, stage:"句型萌芽", theme:"经典儿歌巩固", cn:"看图写话 1句 → 2-3句", ma:"乘法口诀补全 6-9", songs:["002. Twinkle Twinkle Little Star","004. Row Row Row Your Boat","051. The Itsy Bitsy Spider"], book:"牛津树1", need:true},
-  {wk:11, ph:4, stage:"句型萌芽", theme:"社交 + 情绪", cn:"写话 2-3句（要素齐全）", ma:"除法与乘法对应练习", songs:["116. I Like You","181. The More We Get Together","447. I Love You"], book:"海尼曼 GK", need:true},
-  {wk:12, ph:4, stage:"句型萌芽", theme:"综合输出", cn:"写话巩固 + 阅读", ma:"负数/分数概念启蒙（只建直觉不运算）", songs:["104. Baby Shark","172. If You're Happy And You Know It","064. Make A Circle"], book:"RAZ A / 经典绘本轮换", need:true},
+  {wk:1, ph:1, stage:"磨耳朵", theme:"问候 + 身体", cn:"拼音查漏：平翘舌/前后鼻音/整体认读/标调", ma:"20以内进位加（凑十法）", book:"Brown Bear / From Head to Toe", need:false},
+  {wk:2, ph:1, stage:"磨耳朵", theme:"动作指令", cn:"拼音拼读 + 标调规则", ma:"20以内退位减（破十法）", book:"From Head to Toe", need:false},
+  {wk:3, ph:1, stage:"磨耳朵", theme:"动物 + 声音", cn:"整体认读音节 + 拼读提速", ma:"20以内加减混合", book:"Dear Zoo", need:false},
+  {wk:4, ph:2, stage:"磨耳朵", theme:"情绪 + 生活", cn:"新字 15-20（课内+四五快读）", ma:"100以内不进位加减（23+15）", book:"Dear Zoo / Brown Bear", need:false},
+  {wk:5, ph:2, stage:"单词", theme:"颜色 / 形状", cn:"识字 + 书写（重笔顺）", ma:"100以内进位加（25+37）", book:"The Very Hungry Caterpillar / I Am a Bunny", need:false},
+  {wk:6, ph:2, stage:"单词", theme:"数数", cn:"识字 + 古诗/日有所诵诵读", ma:"100以内退位减（42-18）", book:"RAZ AA（每天1-2本·长期素材）", need:false},
+  {wk:7, ph:3, stage:"单词", theme:"字母意识", cn:"看图说话（谁+在哪+干什么+心情）", ma:"乘法意义「几个几」+ 1-5口诀", book:"RAZ AA（续·每天1-2本）", need:false},
+  {wk:8, ph:3, stage:"单词", theme:"自我介绍 / 家庭", cn:"看图说话 + 自主阅读", ma:"1-5口诀熟练 + 除法平均分引入", book:"Dear Zoo / I Am a Bunny", need:false},
+  {wk:9, ph:3, stage:"句型萌芽", theme:"生活场景（进 Peppa Pig）", cn:"看图说话（三要素完整）", ma:"思维小题（等量代换/排队）", book:"牛津树1 / Peppa Pig", need:true},
+  {wk:10, ph:4, stage:"句型萌芽", theme:"经典儿歌巩固", cn:"看图写话 1句 → 2-3句", ma:"乘法口诀补全 6-9", book:"牛津树1", need:true},
+  {wk:11, ph:4, stage:"句型萌芽", theme:"社交 + 情绪", cn:"写话 2-3句（要素齐全）", ma:"除法与乘法对应练习", book:"海尼曼 GK", need:true},
+  {wk:12, ph:4, stage:"句型萌芽", theme:"综合输出", cn:"写话巩固 + 阅读", ma:"负数/分数概念启蒙（只建直觉不运算）", book:"RAZ A / 经典绘本轮换", need:true},
 ];
 
 const daily = {
@@ -682,13 +715,13 @@ const daily = {
   self:[
     {id:"a1", t:"缓冲 + 摆好今晚材料（喝水、上厕所）", s:"19:20-19:25 · 5min"},
     {id:"a2", t:"口算打卡（计时做，不自批）", s:"19:25-19:30 · 5min"},
-    {id:"a3", t:"英语听力输入（本周儿歌 / 点读笔跟听）", s:"19:30-19:40 · 10min"},
+    {id:"a3", t:"英语裸听（只放已学过的歌，不给屏幕）", s:"19:30-19:40 · 10min"},
   ],
   parent:[
     {id:"p1", t:"口算快速批改", s:"30 秒（不单独占时间）"},
     {id:"p2", t:"语文（拼读纠错 / 识字 / 看图说话，按当日主题）", s:"19:40-19:55 · 15min"},
     {id:"p3", t:"数学（说思路 + 错题分析 + 微预习≤5min）", s:"19:55-20:10 · 15min"},
-    {id:"p4", t:"英语共学（TPR 互动 / 指认 / 跟读）", s:"20:10-20:20 · 10min"},
+    {id:"p4", t:"英语共学（新歌三遍法：看+做 → 跟做 → 裸听验收）", s:"20:10-20:20 · 10min"},
   ],
   night:[
     {id:"n1", t:"Switch 20min（计时器，到点就停）", s:"20:20-20:40"},
@@ -801,8 +834,14 @@ function renderFocus(){
   $("#f-cn").textContent=w.cn;
   $("#f-ma").textContent=w.ma;
   $("#f-book").textContent=w.book+(w.need?"（待补绘本）":"（已有）");
-  $("#f-songs").innerHTML=w.songs.map(s=>`<span class="song">${s}</span>`).join("");
-  $("#f-note").textContent=isPrep()?("现在是适应期，第 1 周内容先过一遍，"+prepMD()+" 正式执行。"):("重复版本（Noodle & Pals / Finny the Shark / Caitie 等）只挑一个主版本即可。");
+  const ew=enWeek();
+  document.querySelectorAll(".en-week-no").forEach(el=>{el.textContent=ew;});
+  $("#f-songs").innerHTML=`<span class="song new">${EN_SONGS[ew-1]}</span>`;
+  const rv=[]; for(let i=1;i<=2;i++){const ix=ew-1-i; if(ix>=0) rv.push(EN_SONGS[ix]);}
+  $("#f-review").innerHTML=rv.length
+    ? `<p class="k" style="margin:10px 0 4px">复习（睡前 / 路上放，不给屏幕）</p>`+rv.map(s=>`<span class="song rv">${s}</span>`).join("")
+    : `<p class="it-sub" style="margin:8px 0 0">还没有可复习的歌，先专心把本周这首做熟。</p>`;
+  $("#f-note").textContent="保底规则：一周有 3 天做完「新歌三遍法」就算达标；忙到只剩 5 分钟就只放旧歌裸听，断一天不算断、断一周才算断。";
 }
 
 /* ===== 周计划 ===== */
@@ -819,7 +858,7 @@ function renderWeeks(){
       <span class="st">${st}</span>
       <div class="n">第 ${w.wk} 周 · 阶段${w.ph} · ${w.stage}</div>
       <div class="th">${w.theme}</div>
-      <div class="sg">${w.songs.join("<br>")}</div>
+      <div class="sg">${EN_SONGS[w.wk-2]?"🎵 "+EN_SONGS[w.wk-2]:"英语清零重开 · 第 2 周起"}</div>
       <div class="cm cn"><span>语</span>${w.cn}</div>
       <div class="cm ma"><span>数</span>${w.ma}</div>
       ${bk}
