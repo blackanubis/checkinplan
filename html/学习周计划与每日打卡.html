@@ -349,6 +349,21 @@
   }
 
 /*#DRILL_CSS_END#*/
+  /* ===== 调整及注意事项 __ADJ_V1__ ===== */
+  details.adj{padding:0;overflow:hidden}
+  details.adj summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px;user-select:none}
+  details.adj summary::-webkit-details-marker{display:none}
+  details.adj summary .chev{margin-left:auto;color:var(--muted);font-size:12px;transition:transform .2s}
+  details.adj[open] summary .chev{transform:rotate(180deg)}
+  .adj-body{border-top:1px solid var(--line);padding:12px 14px 14px;display:grid;gap:10px}
+  .adj-line{background:var(--soft);border-radius:12px;padding:10px 12px}
+  .adj-line h4{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:8px}
+  .adj-tag{font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;color:#fff}
+  .adj-line ul{margin:0;padding-left:18px;font-size:13px;line-height:1.75;color:var(--ink)}
+  .adj-line li b{color:var(--brand)}
+  .adj-foot{font-size:12px;color:var(--muted);line-height:1.6;padding:0 4px}
+  @media(max-width:560px){.adj-body{padding:10px 10px 12px}.adj-line{padding:9px 10px}}
+  /* __ADJ_END__ */
 </style>
 </head>
 <body>
@@ -435,7 +450,7 @@
 
   <!-- RAZ AA 进度 -->
   <section>
-    <div class="sec-title"><span class="dot" style="background:var(--brand2)"></span>RAZ AA 阅读进度（104 本 · 每天 1-2 本）</div>
+    <div class="sec-title"><span class="dot" style="background:var(--brand2)"></span>RAZ AA 阅读进度（104 本 · 每天 2 本）</div>
     <div class="card">
       <div class="raz-top">
         <div class="raz-num"><b id="razDone">0</b><span>/ 104 本</span></div>
@@ -503,6 +518,51 @@
     </div>
   </section>
 
+  <!-- 调整及注意事项 -->
+  <section>
+    <div class="sec-title"><span class="dot" style="background:var(--warn)"></span>调整及注意事项（11/26 复盘定稿）</div>
+    <details class="card adj" open>
+      <summary>📋 四条线的当前执行规则 · 随时比对<span class="chev">▼</span></summary>
+      <div class="adj-body">
+        <div class="adj-line">
+          <h4><span class="adj-tag" style="background:var(--brand)">数学</span>五星默写为主，读图是主攻点</h4>
+          <ul>
+            <li><b>口算工具已换成五星默写</b>（每日 1 页）；生成器只在期末限时口算时启用</li>
+            <li>当前主线 20 以内巩固；<b>100 以内不提前</b>——那是一下的教材节奏，现在正好同频</li>
+            <li>看图列算式每天 3-5 题，<b>先说图再列式</b>（「原来有 8 只鸟，飞走 2 只，还剩几只」）。说得出，列式就对</li>
+            <li>看图错题分三类对症：<b>方向错</b>（加减反）→ 说图；<b>位置错</b>（总数/部分混）→ 认大括线：括线朝下带 ? 求总数，括线上有数字求部分；<b>数错</b> → 先圈已知数再动笔</li>
+          </ul>
+        </div>
+        <div class="adj-line">
+          <h4><span class="adj-tag" style="background:var(--good)">语文</span>保持不动，只加两个微动作</h4>
+          <ul>
+            <li>每天 20-30 分钟阅读<b>保持原样</b>，不刻意教拼音生字</li>
+            <li><b>指读</b>：偶尔（不必每句）手指跟着字走，重点指高频字（的、了、他、说、来）</li>
+            <li>每周让孩子<b>挑一个故事讲给你听</b>（复述 &gt; 识字）</li>
+          </ul>
+        </div>
+        <div class="adj-line">
+          <h4><span class="adj-tag" style="background:var(--warn)">英语</span>1+2 保底 + 提问语法修正</h4>
+          <ul>
+            <li>每周 <b>1 首新歌 + 复习 2 首</b>；断一天不算断，一周 3 天新歌三遍法即达标</li>
+            <li>裸听验收加一项：<b>听指令指物</b>（touch your nose / point to the door），只指不说</li>
+            <li>提问改法：<b>Where are your eyes?</b>（复数用 are）；问意思不说 mean，改 <b>Point to your eyes!</b>；How do it 改 <b>Can you show me?</b>；开放问不出就降级二选一 <b>Is it red or blue?</b></li>
+            <li>互动总共 <b>1-2 分钟</b>，是玩不是考试</li>
+            <li>生活迁移：洗手 wash your hands、穿鞋 put on your shoes，每天 2-3 个 30 秒即兴时刻</li>
+          </ul>
+        </div>
+        <div class="adj-line">
+          <h4><span class="adj-tag" style="background:var(--brand2)">RAZ AA</span>每天 2 本 · 指图说 · 不强迫</h4>
+          <ul>
+            <li>按序每天 2 本，<b>看图联想 + 指图说</b>，孩子冒出单词就算达标；中文复述也可以</li>
+            <li>不会时的「教」= 只重复读一遍句子 → 孩子复述一遍 → 翻页，<b>不说教、不纠音</b></li>
+            <li>升级 A 级信号（满足两条即可，不必读完 104 本）：<b>90% 的词能自己指读</b>；听音频能自己翻页图文对应</li>
+          </ul>
+        </div>
+        <div class="adj-foot">🗓 <b>节奏对位</b>：12/23-1/24 期末对位——数学限时口算+应用题模拟，英语不排新歌只裸听，语文不加码。寒假——数学预习 100 以内不进位加减 + 人民币（自己付钱最好用）；英语维持裸听；语文升桥梁书。</div>
+      </div>
+    </details>
+  </section>
   <p class="foot">数据仅保存在本机浏览器，不会上传。换设备请重新打卡。</p>
 </main>
 </div>
